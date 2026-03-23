@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: batchdb
+      POSTGRES_USER: batchuser
+      POSTGRES_PASSWORD: batchpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/batchdb
+      DB_USERNAME: batchuser
+      DB_PASSWORD: batchpass
+      INPUT_DIR: /app/data
+      OUTPUT_DIR: /app/reports
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
